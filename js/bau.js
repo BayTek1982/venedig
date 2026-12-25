@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { zufall } from './masse.js';
 
 // Oberflächen-Koordinaten in Metern. Große Flächen laufen über alle Teile durch, Stäbe und Bretter bekommen die Maserung längs.
-const WELT = ['stein', 'steinhell', 'pflaster', 'stufe', 'setzstufe', 'ufermauer', 'putz1', 'putz2', 'putz3', 'putz4', 'putz5', 'palastweiss', 'kaufhof', 'kulisse', 'absperrung', 'pflasterfern', 'sockel', 'backstein'], GANZ = ['fenster', 'wasser'];   // Glas behält 0 bis 1 je Scheibe
+const WELT = ['stein', 'steinhell', 'pflaster', 'stufe', 'setzstufe', 'ufermauer', 'putz1', 'putz2', 'putz3', 'putz4', 'putz5', 'palastweiss', 'kaufhof', 'kulisse', 'absperrung', 'pflasterfern', 'sockel', 'backstein', 'palastrosa', 'marmorwand'], GANZ = ['fenster', 'wasser'];   // Glas behält 0 bis 1 je Scheibe
 const weltUV = g => { const p = g.attributes.position, n = g.attributes.normal, t = g.attributes.uv; for (let i = 0; i < p.count; i++) { const a = Math.abs(n.getX(i)), b = Math.abs(n.getY(i)), c = Math.abs(n.getZ(i)); if (b >= a && b >= c) t.setXY(i, p.getX(i), -p.getZ(i)); else if (a > c) t.setXY(i, -p.getZ(i), p.getY(i)); else t.setXY(i, p.getX(i), p.getY(i)); } };
 function kastenUV(g, mat, masse, flansch) {   // vor dem Drehen aufrufen
   const p = g.attributes.position, n = g.attributes.normal, t = g.attributes.uv, f = new Float32Array(p.count);
@@ -18,9 +18,11 @@ const malUV = (g, a, b) => { const t = g.attributes.uv; for (let i = 0; i < t.co
 
 const oben = new THREE.Vector3(0, 1, 0);
 export class Bau {
-  constructor() { this.teile = new Map(); this.rz = zufall(4711); }
+  constructor() { this.teile = new Map(); this.rz = zufall(4711); this.lage = null; }
+  // Alles, was fn baut, wird gedreht und verschoben (für schräg stehende Gebäude)
+  in(lage, fn) { const alt = this.lage; this.lage = alt ? alt.clone().multiply(lage) : lage; fn(this); this.lage = alt; }
   dazu(mat, geo, m) {
-    if (m) geo.applyMatrix4(m);
+    if (m) geo.applyMatrix4(m); if (this.lage) { geo.applyMatrix4(this.lage); geo.userData.kasten = false; }
     if (!geo.index) geo.setIndex([...Array(geo.attributes.position.count).keys()]);
     if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
     if (WELT.includes(mat)) weltUV(geo);

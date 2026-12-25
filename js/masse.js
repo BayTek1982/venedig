@@ -45,16 +45,17 @@ export function bodenhoehe(x, z) {
 
 // Häuser. fassaden: Seiten mit Fenstern ('w' = Wand bei x0, 'o' = bei x1, 'n' = bei z0, 's' = bei z1)
 export const HAEUSER = (() => {
-  const l = [], rz = zufall(1591), farben = ['putz1', 'putz2', 'putz3', 'putz4', 'putz5'];
+  const l = [], rz = zufall(1591), farben = ['putz1', 'putz2', 'putz3', 'putz4', 'putz5'], typen = ['gotik', 'schlicht', 'renaissance', 'barock', 'gotik', 'schlicht', 'renaissance'];
   for (const seite of [1, -1]) {
     let z = B.breiteHalb, i = 0; const flucht = seite > 0 ? U.ost : U.west;
     while (z < M.ende.kai + 6) {
       const b = Math.min(7 + rz() * 5, M.ende.kai + 12 - z), g = 3 + Math.floor(rz() * 2.4), tief = 14;
-      l.push({ name: (seite > 0 ? 'Osthaus ' : 'Westhaus ') + (i + 1), x0: seite > 0 ? flucht : -flucht - tief, x1: seite > 0 ? flucht + tief : -flucht, z0: z, z1: z + b, geschosse: g, hoehe: 4.0 + (g - 1) * 3.3 + 0.8, mat: farben[(i + (seite > 0 ? 0 : 2)) % 5], fassaden: [seite > 0 ? 'w' : 'o', ...(i === 0 ? ['n'] : [])] });
+      l.push({ name: (seite > 0 ? 'Osthaus ' : 'Westhaus ') + (i + 1), x0: seite > 0 ? flucht : -flucht - tief, x1: seite > 0 ? flucht + tief : -flucht, z0: z, z1: z + b, geschosse: g, hoehe: 4.0 + (g - 1) * 3.3 + 0.8, mat: farben[(i + (seite > 0 ? 0 : 2)) % 5], typ: typen[(i + (seite > 0 ? 0 : 3)) % 7], fassaden: [seite > 0 ? 'w' : 'o', ...(i === 0 ? ['n'] : [])] });
       z += b; i++;
     }
     // Hauszeile südlich des Platzes am Brückenende, hinter der Uferzeile
-    l.push({ name: seite > 0 ? 'Platzhaus Ost' : 'Platzhaus West', x0: seite > 0 ? flucht + 14 : -64, x1: seite > 0 ? 64 : -flucht - 14, z0: B.breiteHalb, z1: B.breiteHalb + 16, geschosse: 4, hoehe: 14.7, mat: seite > 0 ? 'putz4' : 'putz1', fassaden: ['n'] });
+{ const a = seite > 0 ? flucht + 14 : -64, e = seite > 0 ? 64 : -flucht - 14, n = 3;
+      for (let k = 0; k < n; k++) { const g = [4, 3, 4][k]; l.push({ name: `Platzhaus ${seite > 0 ? 'Ost' : 'West'} ${k + 1}`, x0: a + (e - a) * k / n, x1: a + (e - a) * (k + 1) / n, z0: B.breiteHalb, z1: B.breiteHalb + 16, geschosse: g, hoehe: 4.8 + (g - 1) * [3.3, 3.5, 3.15][k], mat: farben[(k * 2 + (seite > 0 ? 3 : 0)) % 5], typ: ['schlicht', 'gotik', 'barock'][(k + (seite > 0 ? 0 : 1)) % 3], handel: true, fassaden: ['n'] }); } }
   }
   // Die zwei großen Blöcke nördlich der Brücke, direkt am Wasser (nachempfunden: heller Palast im Westen, großer Kaufhof im Osten)
   l.push({ name: 'Palast', x0: -46, x1: -U.nord, z0: -50, z1: -12.5, geschosse: 3, hoehe: 17, mat: 'palastweiss', fassaden: ['o', 's'], gross: true });
@@ -71,6 +72,7 @@ export const KULISSE = (() => {
     l.push({ x0: s > 0 ? 52 : -64, x1: s > 0 ? 64 : -46, z0: -40, z1: -14, hoehe: 15, fassaden: ['s'] });
   }
   for (const s of [1, -1]) reihe(-36, 36, (x0, x1) => l.push({ x0, x1, z0: s > 0 ? 150 : -160, z1: s > 0 ? 160 : -150, hoehe: 11 + rz() * 8, fassaden: [s > 0 ? 'n' : 's'] }));   // Kanalbiegungen
+  const typen = ['gotik', 'schlicht', 'renaissance', 'schlicht', 'barock']; l.forEach((q, i) => { q.geschosse = Math.max(3, Math.round((q.hoehe - 4.8) / 3.4) + 1); q.typ = typen[i % 5]; q.mat = 'kulisse'; });
   return l;
 })();
 export const ZAEUNE = [

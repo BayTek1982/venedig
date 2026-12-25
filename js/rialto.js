@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { M, TRITT, STEIG, SEITENHOEHE, deck, deckGlatt, bogenhoehe, BOGEN, HAEUSER, KULISSE, ZAEUNE, PFAEHLE, BOOTE, STEG, zufall } from './masse.js';
 
-import { flaeche, baluster, wandlaterne, standlaterne, LATERNEN, wand, fenster, balkon, markise, dach, boot, blumen, antenne, altane } from './fein.js';
+import { flaeche, baluster, wandlaterne, standlaterne, LATERNEN, dach, boot, antenne, altane } from './fein.js';
+import { koerper, haus, palast, kaufhof, traufziegel } from './fassaden.js';
 
 const B = M.bruecke, W = M.wege, L = M.laden, S = M.seitentreppe, U = M.ufer, K = M.kai;
 const schieb = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
@@ -137,42 +138,15 @@ function ufer(b) {
 }
 
 const gruen = zufall(88);   // eigene Zufallsreihe für Blumen und Dachsachen, damit die Häuser gleich bleiben
-// Fensterreihen an einer Hauswand
-function fassade(b, h, seite, rz) {
-  const w = wand(b, h, seite), eg = h.gross ? 5.2 : 4.0, gh = (h.hoehe - 0.8 - eg) / (h.geschosse - 1), achse = h.gross ? 3.4 : 2.45 + rz() * 0.35, zahl = Math.max(1, Math.floor((w.lang - 0.9) / achse)), rand = (w.lang - zahl * achse) / 2;
-  const laden = h.gross ? null : ['laden1', 'laden1', 'laden2', 'laden3'][Math.floor(rz() * 4)], bogenGeschoss = rz() < 0.6 ? 1 : 0, mitte = Math.floor(zahl / 2), balk = 1 + Math.floor(rz() * 2);
-  for (let i = 0; i < zahl; i++) {
-    const m = w.von + rand + (i + 0.5) * achse;
-    if (h.gross) { fenster(b, w, m, K + 0.05, 2.1, 4.1, { bogen: true, rand: 0.28 }, rz); }
-    else if (i === mitte || rz() < 0.4) { const bg = rz() < 0.5; w.form('gelaender', torform(1.3, 2.7, bg), 0.16, m, K, 0); w.kasten('laden1', m - 0.33, K + (bg ? 1.02 : 1.35), 0.02, 0.62, bg ? 2.04 : 2.7, 0.07); w.kasten('laden1', m + 0.33, K + (bg ? 1.02 : 1.35), 0.02, 0.62, bg ? 2.04 : 2.7, 0.07); if (bg) w.form('fenster', halbrund(0.65), 0.03, m, K + 2.05, 0.01); w.kasten('gelaender', m, K + 0.05, 0, 1.7, 0.1, 0.34); if (rz() < 0.5) markise(b, w, m, K + 3.6, achse - 0.3); }
-    else { fenster(b, w, m, K + 1.25, 0.95, 1.35, { bogen: false }, rz); for (let k = 0; k < 5; k++) w.kasten('eisen', m - 0.38 + k * 0.19, K + 1.92, 0.15, 0.018, 1.36, 0.018); for (let k = 0; k < 4; k++) w.kasten('eisen', m, K + 1.45 + k * 0.32, 0.16, 0.95, 0.018, 0.018); }   // Gitter vor den unteren Fenstern
-    for (let g = 1; g < h.geschosse; g++) { const y = K + eg + (g - 1) * gh, letzt = g === h.geschosse - 1, bogen = h.gross ? g < h.geschosse - 1 : g === bogenGeschoss, hoch = h.gross ? (letzt ? 1.8 : 2.7) : letzt ? 1.45 : 1.9, tuer = !h.gross ? g === balk && i === mitte : g === 1 && i % 3 === 1;
-      fenster(b, w, m, tuer ? y + 0.2 : y + (gh - hoch) * 0.42, h.gross ? 1.45 : 1.0, tuer ? hoch + 0.45 : hoch, { bogen, laden, rand: h.gross ? 0.2 : 0.13 }, rz); if (tuer) balkon(b, w, m, y + 0.14, h.gross ? 2.9 : 2.1, h.gross || rz() < 0.4);
-      if (!h.gross && gruen() < (tuer ? 0.75 : 0.16)) tuer ? blumen(b, w, m, y + 0.78, 1.8, 0.82, gruen) : blumen(b, w, m, y + (gh - hoch) * 0.42 + 0.02, 0.9, 0.2, gruen); }
-  }
-  for (let g = 1; g < h.geschosse; g++) if (h.gross || g === 1) { w.kasten('sims', (w.von + w.bis) / 2, K + eg + (g - 1) * gh - 0.02, 0, w.lang + 0.1, 0.16, 0.14); w.kasten('sims', (w.von + w.bis) / 2, K + eg + (g - 1) * gh - 0.13, 0, w.lang + 0.04, 0.08, 0.08); }
-  // Traufgesims mit kleinen Konsolen, Regenrohr an der Hauskante, Sockel aus Stein
-  const n = Math.round(w.lang / 0.55); w.kasten('sims', (w.von + w.bis) / 2, K + h.hoehe - 0.5, 0, w.lang, 0.1, 0.1); for (let i = 0; i < n; i++) w.kasten('sims', w.von + (i + 0.5) * w.lang / n, K + h.hoehe - 0.24, 0, 0.14, 0.22, 0.34);
-  if (!h.gross) { const a = w.ort(w.von + 0.22, K + 0.1, 0.09), o = w.ort(w.von + 0.22, K + h.hoehe - 0.3, 0.09); b.rohr('kupfer', a, o, 0.05, 0.05, 8); w.kasten('gelaender', (w.von + w.bis) / 2, K + 0.3, 0, w.lang, 0.6, 0.05); }
-}
-const halbrund = r => { const s = new THREE.Shape(); s.absarc(0, 0, r, 0, Math.PI); s.closePath(); return s; };
-const torform = (w, h, bogen) => { const r = w / 2, R = r + 0.2, a = new THREE.Shape(), i = new THREE.Path(); a.moveTo(-R, 0); a.lineTo(R, 0); if (bogen) { a.lineTo(R, h - r); a.absarc(0, h - r, R, 0, Math.PI); } else { a.lineTo(R, h + 0.2); a.lineTo(-R, h + 0.2); } a.closePath(); i.moveTo(-r, 0.001); i.lineTo(-r, bogen ? h - r : h); if (bogen) i.absarc(0, h - r, r, Math.PI, 0, true); else i.lineTo(r, h); i.lineTo(r, 0.001); i.closePath(); a.holes.push(i); return a; };
-// Ferne Häuser: einfache Fenster mit Rahmen und Läden
-function fern(b, q, seite, rz) {
-  const w = wand(b, q, seite), achse = 2.6 + rz() * 0.5, zahl = Math.max(1, Math.floor((w.lang - 0.8) / achse)), rand = (w.lang - zahl * achse) / 2, stock = Math.max(2, Math.floor((q.hoehe - 1) / 3.5)), sh = (q.hoehe - 0.9) / stock, laden = rz() < 0.7 ? 'laden1' : 'laden2';
-  for (let i = 0; i < zahl; i++) for (let g = 0; g < stock; g++) { const m = w.von + rand + (i + 0.5) * achse, y = K + g * sh + sh * 0.5, hh = g === 0 ? 2.3 : 1.8, zu = rz() < 0.15; w.kasten('gelaender', m, y, 0, 1.24, hh + 0.24, 0.07); w.kasten(zu ? laden : 'fenster', m, y, 0.05, 1.0, hh, 0.04); if (!zu && g > 0) for (const s of [1, -1]) w.kasten(laden, m + s * 0.78, y, 0.05, 0.48, hh, 0.05); }
-  w.kasten('sims', (w.von + w.bis) / 2, K + q.hoehe - 0.3, 0, w.lang, 0.3, 0.2);
-}
 function haeuser(b) {
   const rz = zufall(321);
   for (const h of HAEUSER) {
     const bx = h.x1 - h.x0, bz = h.z1 - h.z0, xm = (h.x0 + h.x1) / 2, zm = (h.z0 + h.z1) / 2;
-    b.box(h.mat, xm, K + h.hoehe / 2, zm, bx, h.hoehe, bz);
-    if (h.zinnen) { for (let x = h.x0 + 0.5; x < h.x1; x += 1.6) b.box(h.mat, x, K + h.hoehe + 0.5, h.z1 - 0.2, 0.8, 1.0, 0.4); for (let z = h.z0 + 0.5; z < h.z1; z += 1.6) b.box(h.mat, h.x0 + 0.2, K + h.hoehe + 0.5, z, 0.4, 1.0, 0.8); }
+    koerper(b, h);
     if (h.zinnen) b.box('ziegeldach', xm, K + h.hoehe + 0.1, zm, bx - 1, 0.3, bz - 1); else { dach(b, h, rz); if (gruen() < 0.45) altane(b, xm, zm, K + h.hoehe, Math.min(bx, 9) * 0.5, Math.min(bz, 9) * 0.45); for (let i = 0; i < 2; i++) if (gruen() < 0.7) antenne(b, h.x0 + bx * (0.2 + 0.6 * gruen()), K + h.hoehe + 0.4, h.z0 + bz * (0.2 + 0.6 * gruen()), 2.2 + gruen() * 1.6, gruen); }
-    for (const seite of h.fassaden) fassade(b, h, seite, rz);
+    for (const seite of h.fassaden) { if (h.name === 'Palast') palast(b, h, seite, rz); else if (h.name === 'Kaufhof') kaufhof(b, h, seite, rz); else { haus(b, h, seite, rz, true, gruen); traufziegel(b, h, seite); } }
   }
-  for (const q of KULISSE) { b.box('kulisse', (q.x0 + q.x1) / 2, K + q.hoehe / 2, (q.z0 + q.z1) / 2, q.x1 - q.x0, q.hoehe, q.z1 - q.z0); dach(b, q, rz, false); for (const s of q.fassaden ?? []) fern(b, q, s, rz); }
+  for (const q of KULISSE) { koerper(b, q); dach(b, q, rz, false); for (const s of q.fassaden ?? []) haus(b, q, s, rz, false); }
   // Glockenturm hinter den Häusern am Ostufer (erfunden, nach venezianischer Art): Backstein, helle Glockenstube, Bleihaube
   { const [x, z] = [50, 46], h = 34; b.box('backstein', x, K + h / 2, z, 6, h, 6); for (const [dx, dz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { b.box('backstein', x + dx * 2.7, K + h / 2, z + dz * 2.7, 1.0, h, 1.0); b.box('gelaender', x + dx * 2.5, K + h + 2.6, z + dz * 2.5, 0.9, 4.4, 0.9); }
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) b.box('gelaender', x + dx * 2.5, K + h + 2.4, z + dz * 2.5, 0.35, 4, 0.35); b.box('fenster', x, K + h + 2.4, z, 3.6, 4, 3.6); b.box('gelaender', x, K + h + 0.2, z, 7, 0.5, 7); b.box('gelaender', x, K + h + 4.9, z, 7, 0.6, 7);

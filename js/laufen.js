@@ -1,10 +1,11 @@
 // Zu Fuß über Ufer und Brücke: reine Rechnung ohne Bild, damit das Prüfskript sie direkt testen kann.
 import { M, bodenhoehe, hindernisse } from './masse.js';
+const RIALTO = { start: M.start, bodenhoehe, hindernisse };
 
 export class Laeufer {
-  constructor() {
-    Object.assign(this, { x: M.start.x, z: M.start.z, y: 0, vy: 0, vx: 0, vz: 0, gier: M.start.gier, nick: M.start.nick, auge: M.auge, weg: 0, amBoden: true, beruehrt: '' });
-    this.hindernisse = hindernisse();
+  constructor(ort = RIALTO) {
+    this.ort = ort; Object.assign(this, { x: ort.start.x, z: ort.start.z, y: 0, vy: 0, vx: 0, vz: 0, gier: ort.start.gier, nick: ort.start.nick, auge: M.auge, weg: 0, amBoden: true, beruehrt: '' });
+    this.hindernisse = ort.hindernisse();
   }
   // e: { vor, seite (je -1..1), rennen, ducken, springen }
   schritt(dt, e) {
@@ -21,7 +22,7 @@ export class Laeufer {
     this.x += this.vx * dt; this.z += this.vz * dt;
     this.frei();
     this.weg += Math.hypot(this.x - ax, this.z - az);
-    const boden = bodenhoehe(this.x, this.z, this.y);
+    const boden = this.ort.bodenhoehe(this.x, this.z, this.y);
     if (this.y < boden - 1e-4 && this.vy <= 0) { this.y = Math.min(boden, this.y + 2.6 * dt); this.vy = 0; this.amBoden = true; }   // Kante hochsteigen
     else {
       if (this.amBoden && e.springen) { this.vy = 3.1; this.amBoden = false; }
@@ -38,6 +39,10 @@ export class Laeufer {
         if (h.typ === 'kreis') {
           const dx = this.x - h.x, dz = this.z - h.z, d = Math.hypot(dx, dz) || 1e-6, s = h.r + r;
           if (d < s) { this.x = h.x + dx / d * s; this.z = h.z + dz / d * s; this.beruehrt = h.name; }
+        } else if (h.typ === 'schraeg') {   // gedrehter Kasten: in seinen eigenen Achsen rechnen
+          const px = this.x - h.x, pz = this.z - h.z, u = px * h.cx + pz * h.cz, v = -px * h.cz + pz * h.cx, nu = Math.max(-h.a, Math.min(u, h.a)), nv = Math.max(-h.b, Math.min(v, h.b)), du = u - nu, dv = v - nv, d = Math.hypot(du, dv); let U = u, W = v;
+          if (d === 0) { const w = [u + h.a, h.a - u, v + h.b, h.b - v], i = w.indexOf(Math.min(...w)); if (i === 0) U = -h.a - r; else if (i === 1) U = h.a + r; else if (i === 2) W = -h.b - r; else W = h.b + r; } else if (d < r) { U = nu + du / d * r; W = nv + dv / d * r; } else continue;
+          this.x = h.x + U * h.cx - W * h.cz; this.z = h.z + U * h.cz + W * h.cx; this.beruehrt = h.name;
         } else {
           const nx = Math.max(h.x0, Math.min(this.x, h.x1)), nz = Math.max(h.z0, Math.min(this.z, h.z1));
           const dx = this.x - nx, dz = this.z - nz, d = Math.hypot(dx, dz);

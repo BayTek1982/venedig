@@ -5,3 +5,5 @@ Fotos für Oberflächen und Himmel: Poly Haven (polyhaven.com), Lizenz CC0: whit
 3D-Technik: three.js (MIT-Lizenz, siehe lib/LICENSE).
 
 Die Rialtobrücke ist nach veröffentlichten Maßen nachgebaut, die Häuser am Ufer sind nur nachempfunden.
+
+Grundriss des Markusplatzes: gemessen an OpenStreetMap, © OpenStreetMap-Mitwirkende, Lizenz ODbL (openstreetmap.org/copyright). Mosaike und Zifferblatt sind selbst gemalt, die Töne erzeugt der Browser selbst.

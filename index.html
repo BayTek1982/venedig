@@ -5,12 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1a2028">
-<title>Venedig · Rialtobrücke</title>
-<meta name="description" content="Die Rialtobrücke am frühen Morgen – in 3D zum Durchlaufen.">
+<title>Venedig</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="description" content="Rialtobrücke am Morgen und Markusplatz am Abend – in 3D zum Durchlaufen.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
-<meta property="og:title" content="Venedig · Rialtobrücke">
-<meta property="og:description" content="Die Rialtobrücke am frühen Morgen – in 3D zum Durchlaufen.">
+<meta property="og:title" content="Venedig">
+<meta property="og:description" content="Rialtobrücke am Morgen und Markusplatz am Abend – in 3D zum Durchlaufen.">
 <meta property="og:url" content="https://venedig.kompassapps.de/">
 <meta property="og:image" content="https://venedig.kompassapps.de/vorschau.jpg">
 <meta property="og:image:width" content="1200">
@@ -40,8 +43,10 @@
   #finger [data-k=ducken] { right: calc(104px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); }
   #finger [data-k=pause], #finger [data-k=ton], #finger [data-k=grafik] { width: 68px; height: 44px; line-height: 1.15; top: calc(12px + env(safe-area-inset-top)); }
   #finger [data-k=pause] { right: calc(18px + env(safe-area-inset-right)); } #finger [data-k=ton] { right: calc(94px + env(safe-area-inset-right)); } #finger [data-k=grafik] { right: calc(170px + env(safe-area-inset-right)); }
-  #finger [data-k=ton] { display: none; }   /* noch kein Ton */
+  #orte { margin-top: 1.4em; display: flex; gap: 12px; flex-wrap: wrap; } #orte a { font: 600 16px "Segoe UI", sans-serif; color: #f3ead6; text-decoration: none; padding: 12px 20px; border: 1.5px solid rgba(243,234,214,.5); border-radius: 30px; background: rgba(8,7,5,.45); } #orte a.hier { background: rgba(191,232,210,.9); color: #14201a; border-color: transparent; } #orte a:not(.hier):hover { border-color: #bfe8d2; }
+  #hinweis { position: fixed; left: 50%; bottom: 12vh; transform: translateX(-50%); font: 600 18px "Segoe UI", sans-serif; padding: 8px 18px; border-radius: 20px; background: rgba(8,7,5,.6); opacity: 0; transition: opacity .3s; pointer-events: none; }
   .aus { display: none !important; }
+  @media (orientation: portrait) and (pointer: coarse) { .kz-zurueck.frei { left: 12px !important; transform: none !important; min-height: 44px !important; top: calc(12px + env(safe-area-inset-top)) !important; } }   /* hochkant-zurueck: nicht über den Knöpfen rechts */
 </style>
 <script type="importmap">
 { "imports": {
@@ -53,10 +58,16 @@
 </script>
 </head>
 <body>
-<div id="start"><h1>Rialto, früher Morgen</h1><p id="meldung">Die Brücke wird aufgebaut …</p>
-<div class="tasten"><b>W A S D</b> gehen &nbsp; <b>Maus</b> umsehen &nbsp; <b>Umschalt</b> rennen<br><b>C</b> ducken &nbsp; <b>Leertaste</b> springen &nbsp; <b>Esc</b> Pause &nbsp; <b>Q</b> schnelle Grafik &nbsp; <b>F3</b> Messwerte</div>
+<div id="start"><h1 id="titel">Rialto, früher Morgen</h1><p id="meldung">Die Brücke wird aufgebaut …</p>
+<div class="tasten"><b>W A S D</b> gehen &nbsp; <b>Maus</b> umsehen &nbsp; <b>Umschalt</b> rennen<br><b>C</b> ducken &nbsp; <b>Leertaste</b> springen &nbsp; <b>Esc</b> Pause &nbsp; <b>M</b> Ton &nbsp; <b>Q</b> schnelle Grafik &nbsp; <b>F3</b> Messwerte</div>
 <div class="tasten handy"><b>Links</b> Finger auflegen und schieben: gehen<br><b>Rechts</b> wischen: umsehen<br><b>Quer halten</b> ist am schönsten</div>
+<div id="orte"><a href="?ort=rialto">Rialtobrücke</a><a href="?ort=markus">Markusplatz</a></div>
 </div>
+<div id="hinweis"></div>
+<script>
+  { const m = new URLSearchParams(location.search).get('ort') === 'markus', a = document.querySelectorAll('#orte a'); if (m) { document.getElementById('titel').textContent = 'Markusplatz, goldener Abend'; document.getElementById('meldung').textContent = 'Der Platz wird aufgebaut …'; } a[m ? 1 : 0].classList.add('hier');
+    for (const x of a) for (const n of ['click', 'pointerdown']) x.addEventListener(n, e => { if (!x.classList.contains('hier')) e.stopPropagation(); else e.preventDefault(); }); }   // der andere Ort lädt die Seite neu, der gewählte startet wie ein Klick daneben
+</script>
 <div id="info"></div>
 <script type="module" src="js/main.js"></script>
 <script src="kompass-start.js" data-ziel="frei"></script>
