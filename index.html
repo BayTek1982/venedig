@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a2028">
+<title>Venedig · Rialtobrücke</title>
+<meta name="description" content="Die Rialtobrücke am frühen Morgen – in 3D zum Durchlaufen.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Venedig · Rialtobrücke">
+<meta property="og:description" content="Die Rialtobrücke am frühen Morgen – in 3D zum Durchlaufen.">
+<meta property="og:url" content="https://venedig.kompassapps.de/">
+<meta property="og:image" content="https://venedig.kompassapps.de/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1a2028; color: #f3ead6; font-family: Georgia, "Times New Roman", serif; user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #start { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; padding-left: 7vw; background: linear-gradient(90deg, rgba(8,7,5,.82), rgba(8,7,5,.25) 60%, transparent); cursor: pointer; }
+  #start h1 { font-weight: 400; font-size: clamp(38px, 6vw, 84px); margin: 0 0 .15em; }
+  #start p { margin: .3em 0; font-size: 19px; color: #e2d3b2; }
+  #start .tasten { font: 15px/1.8 "Segoe UI", sans-serif; color: #cfc3a8; margin-top: 1.6em; }
+  #start b { color: #bfe8d2; font-weight: 600; }
+  #info { position: fixed; left: 18px; bottom: 14px; font: 14px "Segoe UI", sans-serif; color: #f3ead6; text-shadow: 0 0 4px #000, 0 1px 2px #000; display: none; white-space: pre; }
+  #start .handy { display: none; }
+  @media (pointer: coarse) { #start .tasten { display: none; } #start .tasten.handy { display: block; } }
+  @media (max-height: 480px) { #start .tasten { margin-top: .8em; } }
+  html, body, canvas, #start, #finger { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  #finger { position: fixed; inset: 0; font: 600 13px "Segoe UI", Roboto, sans-serif; }
+  #finger .ring { position: absolute; left: calc(92px + env(safe-area-inset-left)); bottom: 12px; width: 112px; height: 112px; margin: -56px; border: 2px solid rgba(243,234,214,.55); border-radius: 50%; background: rgba(8,7,5,.22); opacity: .5; pointer-events: none; box-sizing: border-box; }
+  #finger .ring:not([style*="top"]) { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  #finger .ring i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; border-radius: 50%; background: rgba(243,234,214,.6); }
+  #finger button { position: absolute; font: inherit; color: #f3ead6; background: rgba(8,7,5,.5); border: 1.5px solid rgba(243,234,214,.5); border-radius: 40px; padding: 0; width: 76px; height: 76px; }
+  #finger button.an { background: rgba(255,213,146,.85); color: #1a150c; }
+  #finger [data-k=rennen] { right: calc(18px + env(safe-area-inset-right)); bottom: calc(104px + env(safe-area-inset-bottom)); }
+  #finger [data-k=springen] { right: calc(18px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); }
+  #finger [data-k=ducken] { right: calc(104px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); }
+  #finger [data-k=pause], #finger [data-k=ton], #finger [data-k=grafik] { width: 68px; height: 44px; line-height: 1.15; top: calc(12px + env(safe-area-inset-top)); }
+  #finger [data-k=pause] { right: calc(18px + env(safe-area-inset-right)); } #finger [data-k=ton] { right: calc(94px + env(safe-area-inset-right)); } #finger [data-k=grafik] { right: calc(170px + env(safe-area-inset-right)); }
+  #finger [data-k=ton] { display: none; }   /* noch kein Ton */
+  .aus { display: none !important; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./lib/build/three.webgpu.js",
+  "three/webgpu": "./lib/build/three.webgpu.js",
+  "three/tsl": "./lib/build/three.tsl.js",
+  "three/addons/": "./lib/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="start"><h1>Rialto, früher Morgen</h1><p id="meldung">Die Brücke wird aufgebaut …</p>
+<div class="tasten"><b>W A S D</b> gehen &nbsp; <b>Maus</b> umsehen &nbsp; <b>Umschalt</b> rennen<br><b>C</b> ducken &nbsp; <b>Leertaste</b> springen &nbsp; <b>Esc</b> Pause &nbsp; <b>Q</b> schnelle Grafik &nbsp; <b>F3</b> Messwerte</div>
+<div class="tasten handy"><b>Links</b> Finger auflegen und schieben: gehen<br><b>Rechts</b> wischen: umsehen<br><b>Quer halten</b> ist am schönsten</div>
+</div>
+<div id="info"></div>
+<script type="module" src="js/main.js"></script>
+<script src="kompass-start.js" data-ziel="frei"></script>
+</body>
+</html>
