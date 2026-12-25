@@ -42,6 +42,8 @@
   #finger [data-k=pause] { right: calc(18px + env(safe-area-inset-right)); } #finger [data-k=ton] { right: calc(94px + env(safe-area-inset-right)); } #finger [data-k=grafik] { right: calc(170px + env(safe-area-inset-right)); }
   #finger [data-k=ton] { display: none; }   /* noch kein Ton */
   .aus { display: none !important; }
+  @media (orientation: portrait) and (pointer: coarse) { .kz-zurueck.frei { left: 12px !important; transform: none !important; min-height: 44px !important; top: calc(12px + env(safe-area-inset-top)) !important; } }   /* hochkant-zurueck: nicht über den Knöpfen rechts */
+  #finger [data-k=grafik] { right: calc(94px + env(safe-area-inset-right)); }   /* solange es keinen Ton-Knopf gibt */
 </style>
 <script type="importmap">
 { "imports": {
